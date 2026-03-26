@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ポケカ計算アプリ</title>
+  <style>
+    :root {
+      --bg: #eef3f8;
+      --sheet: #ffffff;
+      --grid: #d6dde6;
+      --yellow: #fff34f;
+      --blue: #18a9dc;
+      --text: #1f2937;
+      --muted: #6b7280;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+    }
+
+    body {
+      padding: 10px;
+    }
+
+    .app {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .title {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 12px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      background: #111827;
+      color: #fff;
+      padding: 10px 14px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .btn.sub {
+      background: #475569;
+    }
+
+    .sheet-wrap {
+      background: var(--sheet);
+      border-radius: 16px;
+      padding: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .sheet {
+      display: grid;
+      grid-template-columns: 280px 210px 210px 210px 65px;
+      grid-template-rows:
+        48px 48px 48px 48px 22px 52px 48px 48px 48px 48px;
+      min-width: 975px;
+      border-top: 1px solid var(--grid);
+      border-left: 1px solid var(--grid);
+      background: #fff;
+      position: relative;
+    }
+
+    .sheet.second {
+      margin-top: -1px;
+      grid-template-rows: 48px 48px 48px 48px;
+      min-width: 975px;
+    }
+
+    .cell {
+      border-right: 1px solid var(--grid);
+      border-bottom: 1px solid var(--grid);
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      font-size: 16px;
+      background: #fff;
+      min-width: 0;
+    }
+
+    .center {
+      justify-content: center;
+      text-align: center;
+    }
+
+    .right {
+      justify-content: flex-end;
+      text-align: right;
+    }
+
+    .bold {
+      font-weight: 700;
+    }
+
+    .yellow {
+      background: var(--yellow);
+    }
+
+    .blue {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .input {
+      width: 100%;
+      height: 40px;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 20px;
+      padding: 0 10px;
+      text-align: right;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .input::placeholder {
+      color: #94a3b8;
+    }
+
+    .input-center {
+      text-align: center;
+    }
+
+    .result {
+      width: 100%;
+      font-size: 24px;
+      line-height: 1;
+      text-align: center;
+      color: inherit;
+      font-weight: 700;
+    }
+
+    .note {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    @media (max-width: 640px) {
+      .title {
+        font-size: 20px;
+      }
+
+      .subtitle {
+        font-size: 12px;
+      }
+
+      .btn {
+        font-size: 13px;
+      }
+
+      .sheet {
+        grid-template-columns: 250px 190px 190px 190px 60px;
+        min-width: 880px;
+      }
+
+      .sheet.second {
+        min-width: 880px;
+      }
+
+      .cell {
+        font-size: 15px;
+      }
+
+      .input {
+        font-size: 19px;
+      }
+
+      .result {
+        font-size: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="title">ポケカ計算アプリ</div>
+    <div class="subtitle">
+      画像に近い配置にしたスマホ向け完成版です。横スクロールで表の形をそのまま見られます。
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="resetViewBtn">入力を初期化</button>
+      <button class="btn sub" id="resetSavedBtn">F1の保存だけ消す</button>
+    </div>
+
+    <div class="sheet-wrap">
+      <div class="sheet">
+        <!-- 1行目 -->
+        <div class="cell bold" style="grid-column:1;grid-row:1;">仕入価格</div>
+        <div class="cell yellow" style="grid-column:2;grid-row:1;">
+          <input id="b1" class="input" type="number" inputmode="decimal" autocomplete="off">
+        </div>
+        <div class="cell" style="grid-column:3;grid-row:1;"></div>
+        <div class="cell" style="grid-column:4;grid-row:1;"></div>
+        <div class="cell" style="grid-column:5;grid-row:1;"></div>
+
+        <!-- 2行目 -->
+        <div class="cell yellow" style="grid-column:1;grid-row:2;"></div>
+        <div class="cell bold" style="grid-column:2;grid-row:2;">ドル</div>
+        <div class="cell center" style="grid-column:3;grid-row:2;">
+          <input id="f1" class="input input-center" type="number" inputmode="decimal" autocomplete="off">
+        </div>
+        <div class="cell" style="grid-column:4;grid-row:2;"></div>
+        <div class="cell" style="grid-column:5;grid-row:2;"></div>
+
+        <!-- 3行目 -->
+        <div class="cell blue" style="grid-column:1;grid-row:3;"></div>
+        <div class="cell bold" style="grid-column:2;grid-row:3;">円</div>
+        <div class="cell center" style="grid-column:3;grid-row:3;">
+          <input id="d1" class="input input-center" type="number" inputmode="decimal" autocomplete="off">
+        </div>
+        <div class="cell" style="grid-column:4;grid-row:3;"></div>
+        <div class="cell" style="grid-column:5;grid-row:3;"></div>
+
+        <!-- 4行目 -->
+        <div class="cell" style="grid-column:1;grid-row:4;"></div>
+        <div class="cell" style="grid-column:2;grid-row:4;"></div>
+        <div class="cell" style="grid-column:3;grid-row:4;"></div>
+        <div class="cell" style="grid-column:4;grid-row:4;"></div>
+        <div class="cell" style="grid-column:5;grid-row:4;"></div>
+
+        <!-- 5行目 -->
+        <div class="cell" style="grid-column:1;grid-row:5;"></div>
+        <div class="cell center bold" style="grid-column:2;grid-row:5;">psa10</div>
+        <div class="cell center bold" style="grid-column:3;grid-row:5;">pas9</div>
+        <div class="cell center bold" style="grid-column:4;grid-row:5;">素体</div>
+        <div class="cell" style="grid-column:5;grid-row:5;"></div>
+
+        <!-- 6行目 -->
+        <div class="cell" style="grid-column:1;grid-row:6;"></div>
+        <div class="cell yellow" style="grid-column:2;grid-row:6;">
+          <input id="b4" class="input" type="number" inputmode="decimal" autocomplete="off">
+        </div>
+        <div class="cell yellow" style="grid-column:3;grid-row:6;">
+          <input id="c4" class="input" type="number" inputmode="decimal" autocomplete="off">
+        </div>
+        <div class="cell yellow" style="grid-column:4;grid-row:6;">
+          <input id="d4" class="input" type="number" inputmode="decimal" autocomplete="off">
+        </div>
+        <div class="cell" style="grid-column:5;grid-row:6;"></div>
+
+        <!-- 7行目 -->
+        <div class="cell bold" style="grid-column:1;grid-row:7;">レギュラー</div>
+        <div class="cell blue center" style="grid-column:2;grid-row:7;"><div class="result" id="b5">0</div></div>
+        <div class="cell blue center" style="grid-column:3;grid-row:7;"><div class="result" id="c5">0</div></div>
+        <div class="cell blue center" style="grid-column:4;grid-row:7;"><div class="result" id="d5">0</div></div>
+        <div class="cell" style="grid-column:5;grid-row:7;"></div>
+
+        <!-- 8行目 -->
+        <div class="cell" style="grid-column:1;grid-row:8;" id="a6"></div>
+        <div class="cell" style="grid-column:2;grid-row:8;"></div>
+        <div class="cell" style="grid-column:3;grid-row:8;"></div>
+        <div class="cell" style="grid-column:4;grid-row:8;"></div>
+        <div class="cell" style="grid-column:5;grid-row:8;"></div>
+
+        <!-- 9行目 -->
+        <div class="cell bold" style="grid-column:1;grid-row:9;">バリューマックス</div>
+        <div class="cell blue center" style="grid-column:2;grid-row:9;"><div class="result" id="b7">0</div></div>
+        <div class="cell blue center" style="grid-column:3;grid-row:9;"><div class="result" id="c7">0</div></div>
+        <div class="cell" style="grid-column:4;grid-row:9;"></div>
+        <div class="cell" style="grid-column:5;grid-row:9;"></div>
+
+        <!-- 10行目 -->
+        <div class="cell" style="grid-column:1;grid-row:10;" id="a8"></div>
+        <div class="cell" style="grid-column:2;grid-row:10;"></div>
+        <div class="cell" style="grid-column:3;grid-row:10;"></div>
+        <div class="cell" style="grid-column:4;grid-row:10;"></div>
+        <div class="cell" style="grid-column:5;grid-row:10;"></div>
+      </div>
+
+      <div class="sheet second">
+        <!-- 11行目 -->
+        <div class="cell bold" style="grid-column:1;grid-row:1;">バリュープラス</div>
+        <div class="cell blue center" style="grid-column:2;grid-row:1;"><div class="result" id="b9">0</div></div>
+        <div class="cell blue center" style="grid-column:3;grid-row:1;"><div class="result" id="c9">0</div></div>
+        <div class="cell" style="grid-column:4;grid-row:1;"></div>
+        <div class="cell" style="grid-column:5;grid-row:1;"></div>
+
+        <!-- 12行目 -->
+        <div class="cell" style="grid-column:1;grid-row:2;" id="a10"></div>
+        <div class="cell" style="grid-column:2;grid-row:2;"></div>
+        <div class="cell" style="grid-column:3;grid-row:2;"></div>
+        <div class="cell" style="grid-column:4;grid-row:2;"></div>
+        <div class="cell" style="grid-column:5;grid-row:2;"></div>
+
+        <!-- 13行目 -->
+        <div class="cell bold" style="grid-column:1;grid-row:3;">バリュー</div>
+        <div class="cell blue center" style="grid-column:2;grid-row:3;"><div class="result" id="b11">0</div></div>
+        <div class="cell blue center" style="grid-column:3;grid-row:3;"><div class="result" id="c11">0</div></div>
+        <div class="cell" style="grid-column:4;grid-row:3;"></div>
+        <div class="cell" style="grid-column:5;grid-row:3;"></div>
+
+        <!-- 14行目 -->
+        <div class="cell" style="grid-column:1;grid-row:4;" id="a12"></div>
+        <div class="cell" style="grid-column:2;grid-row:4;"></div>
+        <div class="cell" style="grid-column:3;grid-row:4;"></div>
+        <div class="cell" style="grid-column:4;grid-row:4;"></div>
+        <div class="cell" style="grid-column:5;grid-row:4;"></div>
+      </div>
+
+      <div class="note">
+        ・B5、B7、B9、B11、C5、C7、C9、C11、D5 は初期値 0 で、再度開いたときも 0 から始まります。<br>
+        ・F1 だけ保存され、次回開いたときも残ります。<br>
+        ・A6 / A8 / A10 / A12 は今日から 42日後 / 56日後 / 84日後 / 126日後 を表示します。<br>
+        ・計算結果はすべて小数点以下切り捨てです。
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const resetInputIds = ["b1", "d1", "b4", "c4", "d4"];
+    const allInputIds = ["b1", "d1", "f1", "b4", "c4", "d4"];
+
+    function getNum(id) {
+      return Number(document.getElementById(id).value) || 0;
+    }
+
+    function setText(id, value) {
+      document.getElementById(id).textContent = String(value);
+    }
+
+    function floorNum(value) {
+      return Math.floor(value || 0);
+    }
+
+    function formatFutureDate(days) {
+      const d = new Date();
+      d.setHours(0, 0, 0, 0);
+      d.setDate(d.getDate() + days);
+      return `${d.getMonth() + 1}月${d.getDate()}日`;
+    }
+
+    function renderDates() {
+      setText("a6", `11980円　42日  ${formatFutureDate(42)}`);
+      setText("a8", `8980円　56日  ${formatFutureDate(56)}`);
+      setText("a10", `7980円　84日  ${formatFutureDate(84)}`);
+      setText("a12", `4980円　126日  ${formatFutureDate(126)}`);
+    }
+
+    function calc() {
+      const b1 = getNum("b1");
+      const d1 = getNum("d1");
+      const f1 = getNum("f1");
+      const b4 = getNum("b4");
+      const c4 = getNum("c4");
+      const d4 = getNum("d4");
+
+      setText("b5", floorNum(b4 * 0.9 - 225 - b1 - 11980));
+      setText("b7", floorNum(b4 * 0.9 - 225 - b1 - 8980));
+      setText("b9", floorNum(b4 * 0.9 - 225 - b1 - 7980));
+      setText("b11", floorNum(b4 * 0.9 - 225 - b1 - 4980));
+
+      setText("c5", floorNum(c4 * 0.9 - 225 - b1 - 11980));
+      setText("c7", floorNum(c4 * 0.9 - 225 - b1 - 8980));
+      setText("c9", floorNum(c4 * 0.9 - 225 - b1 - 7980));
+      setText("c11", floorNum(c4 * 0.9 - 225 - b1 - 4980));
+
+      setText("d5", floorNum(d4 * 0.9 - 225 - b1));
+
+      // D2の計算自体は維持
+      const d2 = floorNum(d1 * f1);
+      console.log("D2 =", d2);
+
+      localStorage.setItem("app_f1", document.getElementById("f1").value || "");
+    }
+
+    function initialize() {
+      resetInputIds.forEach(id => {
+        document.getElementById(id).value = "";
+      });
+
+      document.getElementById("f1").value = localStorage.getItem("app_f1") || "";
+
+      renderDates();
+      calc();
+    }
+
+    function resetView() {
+      resetInputIds.forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      calc();
+    }
+
+    function resetSavedF1() {
+      localStorage.removeItem("app_f1");
+      document.getElementById("f1").value = "";
+      calc();
+    }
+
+    window.addEventListener("load", initialize);
+    window.addEventListener("pageshow", initialize);
+
+    allInputIds.forEach(id => {
+      document.getElementById(id).addEventListener("input", calc);
+    });
+
+    document.getElementById("resetViewBtn").addEventListener("click", resetView);
+    document.getElementById("resetSavedBtn").addEventListener("click", resetSavedF1);
+  </script>
+</body>
+</html>
